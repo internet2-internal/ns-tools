@@ -35,10 +35,10 @@ def apiget(url, entity='cds2'):
     else:
         raise Exception('Entity not found: '+ entity)
 
-def compare(a,b,threshold=10):
+def compare(a,b,threshold):
     if a <= 0 or b <= 0:
         return False
-    if abs(a-b)/min(a,b) > threshold/100:
+    if abs(a-b)/min(a,b) > int(threshold)/100:
         return True
     
 def getStats(start, end, threshold):
@@ -74,17 +74,17 @@ def getStats(start, end, threshold):
             zInput = zStats['results'][0]['input'][i][1]
             zOutput = zStats['results'][0]['output'][i][1]
 
-            if compare(aOutput,zInput):
+            if compare(aOutput,zInput,threshold):
                 stats['aStats']['mismatchCount'] += 1
                 stats['zStats']['mismatchCount'] += 1
-            if compare(zOutput,aInput):
+            if compare(zOutput,aInput,threshold):
                 stats['aStats']['mismatchCount'] += 1
                 stats['zStats']['mismatchCount'] += 1
         
         if stats['aStats']['mismatchCount'] > 0 or stats['zStats']['mismatchCount'] > 0:
             pprint(stats)
             print()
-
+            
 def main(args):
     
     """Called when running txrx-mismatch.py as a script"""
@@ -95,7 +95,7 @@ def main(args):
     yesterday = y.strftime("%m/%d/%Y %H:%M:%S UTC")
     
     parser = argparse.ArgumentParser(description='Query CDS2 for 100GE Layer 2 circuits.  Retreive interface stats from TSDS and compare Tx-Rx based on threshold', epilog='Example: python txrx-mismatch.py -s "03/16/2018 00:00:00 UTC" -e "03/17/2018 00:00:00 UTC" -t 10')
-    parser.add_argument('-t','--threshold', help='threshold.  Default=10', default=10)
+    parser.add_argument('-t','--threshold', help='threshold.  Default=10', default=20)
     parser.add_argument('-s','--start', help='Start time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=(now - 1 day)', default=yesterday)
     parser.add_argument('-e','--end', help='End time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=now', default=today)
     args = parser.parse_args()
