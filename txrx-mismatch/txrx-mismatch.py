@@ -41,7 +41,7 @@ def compare(a,b,threshold):
     if abs(a-b)/min(a,b) > int(threshold)/100:
         return True
     
-def getStats(start, end, threshold):
+def getStats(start, end, threshold, mismatch):
     # Retreive active 100GE backbone (circuit_role_id=67) Layer 2 (circuit_role_id=19) circuits
     url='https://db2.grnoc.iu.edu/cds2/circuit.cgi?method=get_circuits&network_id=14&circuit_role_id=67&circuit_role_id=19&circuit_role_id_logic=AND&circuit_type_name=100GE&status=active'
     circuitsData = apiget(url)
@@ -81,7 +81,7 @@ def getStats(start, end, threshold):
                 stats['aStats']['mismatchCount'] += 1
                 stats['zStats']['mismatchCount'] += 1
         
-        if stats['aStats']['mismatchCount'] > 0 or stats['zStats']['mismatchCount'] > 0:
+        if stats['aStats']['mismatchCount']/len(aStats['results'][0]['input']) > mismatch/100 or stats['zStats']['mismatchCount']/len(zStats['results'][0]['input']) > mismatch/100:
             pprint(stats)
             print()
             
@@ -95,11 +95,12 @@ def main(args):
     yesterday = y.strftime("%m/%d/%Y %H:%M:%S UTC")
     
     parser = argparse.ArgumentParser(description='Query CDS2 for 100GE Layer 2 circuits.  Retreive interface stats from TSDS and compare Tx-Rx based on threshold', epilog='Example: python txrx-mismatch.py -s "03/16/2018 00:00:00 UTC" -e "03/17/2018 00:00:00 UTC" -t 10')
-    parser.add_argument('-t','--threshold', help='threshold.  Default=10', default=10)
+    parser.add_argument('-t','--threshold', help='TxRx difference threshold.  Default=10', default=10)
+    parser.add_argument('-m','--mismatch', help='Only return hits with a mismatch threshold greater than this value.  Default=20', default=20)
     parser.add_argument('-s','--start', help='Start time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=(now - 1 day)', default=yesterday)
     parser.add_argument('-e','--end', help='End time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=now', default=today)
     args = parser.parse_args()
-    getStats(args.start,args.end,args.threshold)
+    getStats(args.start,args.end,args.threshold,args.mismatch)
     
 if __name__ == '__main__':
     main(sys.argv)
