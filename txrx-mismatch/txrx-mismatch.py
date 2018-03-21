@@ -92,9 +92,9 @@ def main(args):
     today = d.strftime("%m/%d/%Y %H:%M:%S UTC")
     yesterday = y.strftime("%m/%d/%Y %H:%M:%S UTC")
     
-    parser = argparse.ArgumentParser(description='Query CDS2 for 100GE Layer 2 circuits.  Retrieve interface stats from TSDS and compare Tx-Rx based on threshold', epilog='Example: python txrx-mismatch.py -s "03/16/2018 00:00:00 UTC" -e "03/17/2018 00:00:00 UTC" -t 10')
-    parser.add_argument('-t','--threshold', help='TxRx difference threshold.  Default=10', default=10)
-    parser.add_argument('-m','--mismatch', help='Only return hits with a mismatch threshold greater than this value.  Default=20', default=20)
+    parser = argparse.ArgumentParser(description='Queries CDS2 for 100GE Layer 2 circuits and retrieves interface stats from TSDS. Compares the interface data points over the time range, counts the number of data points that differ by more than the TxRx threshold (default=10%), and only alerts when exceeding the mismatch threshold (default=20%) which is calculated on the number of comparisons that failed the TxRx threshold check', epilog='Example: python txrx-mismatch.py -s "03/16/2018 00:00:00 UTC" -e "03/17/2018 00:00:00 UTC" -t 10')
+    parser.add_argument('-t','--threshold', help='TxRx difference threshold. ((Tx-Rx)/Rx). Default=10', default=10)
+    parser.add_argument('-m','--mismatch', help='Only return hits with a mismatch threshold greater than this value (mismatchCount/[total data points]).  Default=20', default=20)
     parser.add_argument('-s','--start', help='Start time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=(now - 1 day)', default=yesterday)
     parser.add_argument('-e','--end', help='End time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=now', default=today)
     args = parser.parse_args()
