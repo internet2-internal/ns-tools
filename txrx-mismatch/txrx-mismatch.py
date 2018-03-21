@@ -46,7 +46,7 @@ def getStats(start, end, threshold, mismatch):
     url='https://db2.grnoc.iu.edu/cds2/circuit.cgi?method=get_circuits&network_id=14&circuit_role_id=67&circuit_role_id=19&circuit_role_id_logic=AND&circuit_type_name=100GE&status=active'
     circuitsData = apiget(url)
 
-    # Based on circuit_id retreive endpoints
+    # Based on circuit_id retrieve endpoints
     for result in circuitsData['results']:
         circuit_id = result['circuit_id']
         url = 'https://db2.grnoc.iu.edu/cds2/circuit.cgi?method=get_circuit_endpoints&circuit_id={0}'.format(circuit_id)
@@ -55,7 +55,7 @@ def getStats(start, end, threshold, mismatch):
             print('More than 2 endpoints, skipping analysis. circuit_id='+circuit_id)
             continue
         
-        # Retreive A and Z side interface stats
+        # Retrieve A and Z side interface stats
         url_tsds = 'https://services.tsds.bldc.grnoc.iu.edu/i2/services/query.cgi?method=query&query=get intf, node, aggregate(values.input, 300, average) as input, aggregate(values.output, 300, average) as output between("{0}", "{1}") by intf, node from interface where'.format(start,end)
         
         url = url_tsds + '( intf = "{0}" and node = "{1}")'.format(epData['results'][0]['interface_name'],epData['results'][0]['node_name'])
@@ -66,7 +66,7 @@ def getStats(start, end, threshold, mismatch):
 
         zStats = apiget(url, entity='tsds')
         
-        stats = {'circuid_id':circuit_id,'start':start,'end':end, 'threshold':threshold, 'aStats':{'aNode':aStats['results'][0]['node'], 'aIntf': aStats['results'][0]['intf'], 'mismatchCount': 0}, 'zStats':{'zNode':zStats['results'][0]['node'], 'zIntf': zStats['results'][0]['intf'], 'mismatchCount': 0}}
+        stats = {'circuit_id':circuit_id,'start':start,'end':end, 'threshold':threshold, 'aStats':{'aNode':aStats['results'][0]['node'], 'aIntf': aStats['results'][0]['intf'], 'mismatchCount': 0}, 'zStats':{'zNode':zStats['results'][0]['node'], 'zIntf': zStats['results'][0]['intf'], 'mismatchCount': 0}}
         
         for i in range(len(aStats['results'][0]['input'])):
             aInput = aStats['results'][0]['input'][i][1]
@@ -76,12 +76,10 @@ def getStats(start, end, threshold, mismatch):
 
             if compare(aOutput,zInput,threshold):
                 stats['aStats']['mismatchCount'] += 1
-                stats['zStats']['mismatchCount'] += 1
             if compare(zOutput,aInput,threshold):
-                stats['aStats']['mismatchCount'] += 1
                 stats['zStats']['mismatchCount'] += 1
         
-        if stats['aStats']['mismatchCount']/len(aStats['results'][0]['input']) > mismatch/100 or stats['zStats']['mismatchCount']/len(zStats['results'][0]['input']) > mismatch/100:
+        if stats['aStats']['mismatchCount']/len(aStats['results'][0]['input']) > int(mismatch)/100 or stats['zStats']['mismatchCount']/len(zStats['results'][0]['input']) > int(mismatch)/100:
             pprint(stats)
             print()
             
@@ -94,7 +92,7 @@ def main(args):
     today = d.strftime("%m/%d/%Y %H:%M:%S UTC")
     yesterday = y.strftime("%m/%d/%Y %H:%M:%S UTC")
     
-    parser = argparse.ArgumentParser(description='Query CDS2 for 100GE Layer 2 circuits.  Retreive interface stats from TSDS and compare Tx-Rx based on threshold', epilog='Example: python txrx-mismatch.py -s "03/16/2018 00:00:00 UTC" -e "03/17/2018 00:00:00 UTC" -t 10')
+    parser = argparse.ArgumentParser(description='Query CDS2 for 100GE Layer 2 circuits.  Retrieve interface stats from TSDS and compare Tx-Rx based on threshold', epilog='Example: python txrx-mismatch.py -s "03/16/2018 00:00:00 UTC" -e "03/17/2018 00:00:00 UTC" -t 10')
     parser.add_argument('-t','--threshold', help='TxRx difference threshold.  Default=10', default=10)
     parser.add_argument('-m','--mismatch', help='Only return hits with a mismatch threshold greater than this value.  Default=20', default=20)
     parser.add_argument('-s','--start', help='Start time.  Format=MM/DD/YYY HH:MM:SS TZ. Default=(now - 1 day)', default=yesterday)
