@@ -5,6 +5,7 @@ from cosignhandler import *
 from datetime import datetime, timedelta
 from pprint import pprint
 import argparse
+import codecs
 import json
 import requests
 import sys
@@ -31,7 +32,8 @@ def apiget(url, entity='cds2'):
     elif entity == 'cds2':
         req = urllib.request.Request(url)
         res = opener.open(req)
-        return json.loads(res.read())
+        reader = codecs.getreader("utf-8")
+        return json.load(reader(res))
     else:
         raise Exception('Entity not found: '+ entity)
 
@@ -69,14 +71,10 @@ def getStats(start, end, threshold, mismatch):
         stats = {'circuit_id':circuit_id,'start':start,'end':end, 'threshold':threshold, 'aStats':{'aNode':aStats['results'][0]['node'], 'aIntf': aStats['results'][0]['intf'], 'mismatchCount': 0}, 'zStats':{'zNode':zStats['results'][0]['node'], 'zIntf': zStats['results'][0]['intf'], 'mismatchCount': 0}}
         
         for i in range(len(aStats['results'][0]['input'])):
-            aInput = aStats['results'][0]['input'][i][1]
-            aOutput = aStats['results'][0]['output'][i][1]
-            zInput = zStats['results'][0]['input'][i][1]
-            zOutput = zStats['results'][0]['output'][i][1]
 
-            if compare(aOutput,zInput,threshold):
+            if compare(aStats['results'][0]['output'][i][1],zStats['results'][0]['input'][i][1],threshold):
                 stats['aStats']['mismatchCount'] += 1
-            if compare(zOutput,aInput,threshold):
+            if compare(zStats['results'][0]['output'][i][1],aStats['results'][0]['input'][i][1],threshold):
                 stats['zStats']['mismatchCount'] += 1
         
         if stats['aStats']['mismatchCount']/len(aStats['results'][0]['input']) > int(mismatch)/100 or stats['zStats']['mismatchCount']/len(zStats['results'][0]['input']) > int(mismatch)/100:
