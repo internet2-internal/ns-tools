@@ -1,7 +1,0 @@
-# Netscape HTTP Cookie File
-# http://curl.haxx.se/rfc/cookie_spec.html
-# This is a generated file!  Do not edit.
-
-db2.grnoc.iu.edu	FALSE	/	TRUE		cosign-db2-GRNOC	Xzw-y2e8jRarnM1qRm9HnItNpLN8tz5TWIj-ranFbDyCnPH-0ekeZzSwl2eTaYYIEtVJ81WtLnuaA07Plgb7bUMoq3HABYoBNo2CxTJ3PHVM-a7vY1Si1n-hAeSY/1532652797
-weblogin.grnoc.iu.edu	FALSE	/	TRUE		cosign	eeiaO2mDzOJtwcZ4Njdx78COp+l9blBkaKlPdF1vNWXXP9ZlhWBs0jDA+kaP+2M9dfKCKRazGUYSXYR8LULaHr+WlbmmMdJh1Idb47eDYx34J+JAspqHiZD0m4ld/1532652788/3
-weblogin.grnoc.iu.edu	FALSE	/	TRUE		cosign-weblogin-GRNOC	cZ2ElBP+kOUhFORRBn98XTRpIAfrtMG1LkGdtQIAos3hBHJjMZd6Sf2n6Q1FkEMVP+GesOEUhSOsbW4uBurW1wXVE5dbvgJDAr+UJk0dierbQdn3-qxgv6OMVBmc/1532652796
